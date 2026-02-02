@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoordTech — Apresentação para FLL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--accent:#0b62ff;--accent-2:#4f46e5;--muted:#9aa4b2;--card:#0f1724;--bg:#071026;--glass: rgba(255,255,255,0.03);--text:#e6eefc}
+    html,body{height:100%;}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; margin:0; background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+    header{background:linear-gradient(90deg,var(--accent) 0%,var(--accent-2) 100%); color:white;padding:28px 36px 32px;box-shadow:0 8px 30px rgba(11,98,255,0.12)}
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:0 6px 18px rgba(11,98,255,0.18)}
+    header h1{margin:0;font-size:26px;letter-spacing:0.2px}
+    header p{margin:6px 0 0;color:rgba(255,255,255,0.95)}
+    .badge{background:rgba(255,255,255,0.08);color:white;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px}
+    .container{max-width:1100px;margin:24px auto;padding:0 20px}
+
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:22px}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(3,6,12,0.6);border-left:4px solid transparent;transition:transform .18s, box-shadow .18s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(2,6,12,0.6)}
+    .card .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .card .card-title{font-size:18px;margin:0;color:var(--text)}
+    .kpis{font-size:13px;color:var(--muted);text-align:right}
+
+    h2{margin:0 0 12px}
+    .muted{color:var(--muted)}
+    ul.terms{padding-left:16px;margin:0}
+    li.term{margin-bottom:10px}
+    .term-title{font-weight:700;color:var(--text)}
+    .small{font-size:13px;color:var(--muted)}
+
+    .chart-wrap{height:300px;border-radius:8px;padding:6px;background:linear-gradient(180deg,rgba(11,98,255,0.03),transparent)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{border:none;background:var(--accent);color:white;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600;box-shadow:0 6px 18px rgba(11,98,255,0.08)}
+    .btn.secondary{background:transparent;color:var(--accent);border:1px solid rgba(11,98,255,0.12);box-shadow:none}
+    .btn:active{transform:translateY(1px)}
+
+    .legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .legend .item{display:flex;gap:8px;align-items:center}
+    .chip{width:12px;height:12px;border-radius:3px}
+
+    footer{max-width:1100px;margin:28px auto;text-align:center;color:var(--muted);font-size:13px}
+    pre.code{background:#071026;color:var(--text);padding:14px;border-radius:10px;overflow:auto}
+
+    .term-section{margin-bottom:10px;background:linear-gradient(180deg,#0f1724,#071026);padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.02)}
+    .grid-single{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    .snippet{border-radius:8px;margin-bottom:12px;padding:12px;background:linear-gradient(180deg,#0c1220,#071026);border:1px solid rgba(255,255,255,0.03)}
+    .snippet .snippet-title{font-weight:700;margin-bottom:8px;color:var(--text)}
+    .snippet pre{background:#071026;color:var(--text);padding:12px;border-radius:6px;overflow:auto;font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', 'Courier New', monospace}
+    .snippet .explain{font-size:13px;color:var(--muted);margin-top:8px}
+    .toggle-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--text);padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px}
+
+    .card .help-tip{background:#091828;border-left:4px solid var(--accent);padding:8px;border-radius:6px;margin-top:10px;color:var(--muted)}
+
+    @media (max-width:980px){.grid{grid-template-columns:1fr} .grid-single{grid-template-columns:1fr}}
+
+    /* Print friendliness */
+    @media print{
+      body{background:white;color:#000}
+      header, .controls, .btn, .legend {display:none}
+      .card{box-shadow:none;transform:none;background:#fff;color:#000}
+    }
+  </style>  
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="hero">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="logo">CT</div>
+          <div>
+            <h1>CoordTech</h1>
+            <p class="small" style="margin-top:6px;color:rgba(255,255,255,0.95)">Navegação por coordenadas — pronto para FLL</p>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="badge">Demo Interativa</div>
+          <div class="small" style="margin-top:6px;color:rgba(255,255,255,0.9)">Tempo estimado: 6–8 minutos</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Resumo executivo ✅</h2>
+            <div class="small muted">Visão rápida, benefícios e tópicos de destaque</div>
+          </div>
+          <div class="kpis">
+            <div style="font-weight:700;color:var(--accent)">Alta repetibilidade</div>
+            <div class="small muted">Menos drift, micro-correções</div>
+          </div>
+        </div>
+        <p class="muted">CoordTech combina odometria, giroscópio calibrado, múltiplos controladores PID (heading, turning e distância) e correções inteligentes de trajetória. Isso reduz erro acumulado, melhora precisão em manobras e permite navegação por coordenadas, essencial para missões FLL.</p>
+
+        <h3 style="margin-top:16px">O que será mostrado</h3>
+        <ul>
+          <li>Termos físicos do <code>coordtechv1.py</code> e por que importam</li>
+          <li>Visualizações interativas: trajetória, erro de heading e saídas do PID</li>
+          <li>Comparação: PID tradicional vs CoordTech</li>
+        </ul>
+
+        <hr style="margin:14px 0">
+        <h3>Termos chave (a abrir)</h3>
+        <div class="grid-single" id="terms-list">
+          <!-- Terms inserted by JS -->
+        </div>
+
+        <h3 style="margin-top:12px">Trechos do código 🔧</h3>
+        <div id="code-snippets">
+          <!-- Snippets serão inseridos aqui via JS -->
+        </div>
+
+        <p class="small muted" style="margin-top:8px">Cada card mostra um trecho do código do `coordtechv1.py` com explicação de por que o trecho importa para a navegação e como ele ajuda frente a um PID simples.</p> 
+
+      </section>
+
+      <aside class="card">
+        <h2>Controle & Ações rápidas</h2>
+        <p class="small">Experimente os gráficos com dados simulados representando comportamento realista do robô.</p>
+        <div class="controls" style="margin-top:10px">
+          <button class="btn" id="btn-simulate">Gerar simulação</button>
+          <button class="btn secondary" id="btn-reset">Resetar gráficos</button>
+          <button class="btn" id="btn-print" title="Imprimir / Exportar PDF">Exportar PDF</button>
+        </div>
+
+        <hr style="margin:12px 0">
+        <h3>Legenda</h3>
+        <div class="legend">
+          <div class="item"><div class="chip" style="background:#0b62ff"></div> <div class="small">Trajectory - Ideal</div></div>
+          <div class="item"><div class="chip" style="background:#ef4444"></div> <div class="small">Odometry Only</div></div>
+          <div class="item"><div class="chip" style="background:#10b981"></div> <div class="small">CoordTech Corrected</div></div>
+        </div>
+
+        <hr style="margin:12px 0">
+        <h3>Como usar</h3>
+        <ol class="small">
+          <li>Clique em "Gerar simulação" para ver curvas comparativas.</li>
+          <li>Explore os cards de termos para explicações detalhadas.</li>
+          <li>Imprima/exporte para apresentação ou distribuição.</li>
+        </ol>
+      </aside>
+
+      <section class="card" style="grid-column:1/-1;margin-top:20px">
+        <h2>Gráficos Interativos 📊</h2>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div style="flex:1;min-width:320px">
+            <h4 class="small">Trajetória no plano (X, Y)</h4>
+            <div class="chart-wrap"><canvas id="chartTrajectory"></canvas></div>
+          </div>
+          <div style="flex:1;min-width:320px">
+            <h4 class="small">Erro de heading ao longo do tempo</h4>
+            <div class="chart-wrap"><canvas id="chartHeading"></canvas></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:320px">
+            <h4 class="small">Saída PID (exemplo)</h4>
+            <div class="chart-wrap"><canvas id="chartPID"></canvas></div>
+          </div>
+          <div style="flex:1;min-width:320px">
+            <h4 class="small">Erro lateral / along-path</h4>
+            <div class="chart-wrap"><canvas id="chartLateral"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="grid-column:1/-1">
+        <h2>Explicação dos termos e por que importam 💡</h2>
+        <div id="terms-explanation">
+          <!-- Inserted by JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div>Arquivo gerado a partir do <code>coordtechv1.py</code>. Use: <strong>Chrome / Edge</strong> para melhor compatibilidade.</div>
+    <div style="margin-top:6px">CoordTech — Boa sorte na FLL! 🎯</div>
+  </footer>
+
+<script>
+// --- Dados dos termos extraídos do código (resumo) ---
+const terms = [
+  {id:'WHEEL_DIAMETER', title:'WHEEL_DIAMETER (mm)', short:'Diâmetro da roda', detail:'Afeta distância percorrida por rotação; usado na conversão de ticks/° para mm via circumference.'},
+  {id:'WHEEL_CIRCUMFERENCE', title:'WHEEL_CIRCUMFERENCE', short:'Circunferência da roda', detail:'Circunferência = π * diâmetro; essencial para calcular deslocamento linear a partir de graus de motor.'},
+  {id:'WHEEL_BASE', title:'WHEEL_BASE (mm)', short:'Distância entre rodas', detail:'Usada para relações de velocidade diferencial em giros e para estimar rotações quando girando.'},
+  {id:'DEGREES_PER_ROTATION', title:'DEGREES_PER_ROTATION', short:'Ticks/deg', detail:'Define como converter posição do motor (graus) para distância linear.'},
+  {id:'DISTANCE_CORRECTION', title:'DISTANCE_CORRECTION', short:'Fator de correção', detail:'Compensa irregularidades físicas e diferenças de medida entre rodas.'},
+  {id:'PID_KP/KI/KD', title:'Ganho PID', short:'Parâmetros PID', detail:'Ajustam resposta proporcional, integral e derivativa; CoordTech usa múltiplos PIDs para tarefas diferentes.'},
+  {id:'gyro_drift_rate', title:'gyro_drift_rate', short:'Drift do giroscópio', detail:'Medido na calibração; subtraído do yaw para compensar deriva ao longo do tempo.'},
+  {id:'position_history', title:'position_history', short:'Histórico de posição', detail:'Usado para análise, visualização e correções inteligentes (ex.: detectar tendência de desvio).'},
+  {id:'lateral_error', title:'lateral_error', short:'Erro lateral', detail:'Distância perpendicular ao caminho desejado — usado para correções finas.'},
+  {id:'heading_error', title:'heading_error', short:'Erro de heading', detail:'Diferença angular entre heading atual e objetivo; controlado por heading_pid/turn_pid.'}
+];
+
+const explanations = {
+  'general': `<p>CoordTech implementa fusão simples entre odometria e giroscópio, múltiplos PIDs (heading, turn, distance) e estratégias de navegação (ir para frente, de costas, micro-correções). Isso reduz erro acumulado e melhora repetibilidade — essencial em competição.</p>`
+}
+
+// Populate terms area
+const termsList = document.getElementById('terms-list');
+terms.forEach(t => {
+  const el = document.createElement('div'); el.className='term-section';
+  el.innerHTML = `<div class="term-title">${t.title}</div><div class="small muted">${t.short}</div><div style="margin-top:6px">${t.detail}</div>`;
+  termsList.appendChild(el);
+});
+
+// Populate detailed explanations
+const termsExp = document.getElementById('terms-explanation');
+termsExp.innerHTML = explanations.general + `<h4>Por que é melhor que usar somente PID tradicional?</h4><ul><li><strong>Multi-PID</strong>: separa responsabilidades (heading, turning, distância) aumentando estabilidade e permitindo sintonias específicas.</li><li><strong>Fusão sensorial</strong>: giroscópio calibrado corrige drift entre leituras de encoder — PID sozinho roda sobre entradas que acumulam erro.</li><li><strong>Correções inteligentes</strong>: análise lateral/along-path permite micro-ajustes e estratégias (forward/backwards) que um único PID não fornece.</li><li><strong>Filtros e anti-windup</strong>: o PID aqui implementa limite integral e filtro de derivada para respostas mais suaves e menos overshoot.</li></ul>`;
+
+// --- Simulação de dados (para visualização) ---
+function generateSimulation(){
+  const N = 120;
+  const ideal = [];
+  const odo = [];
+  const corrected = [];
+  const headingPID = [];
+  const headingOnlyPID = [];
+  const lateral = [];
+  let x=0,y=0,heading=0;
+  for(let i=0;i<N;i++){
+    // ideal moves forward in +Y with a small curve
+    x = 0 + Math.sin(i/30)*20; // slight curve
+    y = i*10;
+    ideal.push({x,y});
+    // odometry drifts over time (random walk + bias)
+    const driftX = Math.sin(i/15)* (i/150) * 25 + (Math.random()-0.5)*6;
+    const driftY = (Math.random()-0.5)*4;
+    odo.push({x: x + driftX, y: y + driftY});
+    // corrected sim: reduced drift (gyro + correction)
+    const corrFactor = 0.25; // how much drift remains
+    corrected.push({x: x + driftX*corrFactor, y: y + driftY*corrFactor});
+
+    // heading errors: simulate variation; PID-only oscillates more
+    const err = Math.sin(i/10)*5 + (Math.random()-0.5)*2;
+    headingPID.push(err * 0.4 + (Math.random()-0.5)*0.5); // CoordTech smaller error
+    headingOnlyPID.push(err + (Math.random()-0.5)*1.5);
+
+    // lateral error (distance to ideal path)
+    lateral.push(Math.abs((odo[i].x - ideal[i].x)));
+  }
+  return {ideal,odo,corrected,headingPID,headingOnlyPID,lateral};
+}
+
+let simData = null;
+
+// --- Charts ---
+const ctxTraj = document.getElementById('chartTrajectory').getContext('2d');
+const chartTrajectory = new Chart(ctxTraj, {
+  type:'scatter',
+  data:{datasets:[]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{type:'linear',position:'bottom',title:{display:true,text:'X (mm)'}},y:{title:{display:true,text:'Y (mm)'}}}}
+});
+
+const ctxHeading = document.getElementById('chartHeading').getContext('2d');
+const chartHeading = new Chart(ctxHeading, {
+  type:'line',data:{labels:[],datasets:[]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true}}}
+});
+
+const ctxPID = document.getElementById('chartPID').getContext('2d');
+const chartPID = new Chart(ctxPID, {type:'line',data:{labels:[],datasets:[]},options:{responsive:true,maintainAspectRatio:false}});
+
+const ctxLat = document.getElementById('chartLateral').getContext('2d');
+const chartLat = new Chart(ctxLat, {type:'line',data:{labels:[],datasets:[]},options:{responsive:true,maintainAspectRatio:false}});
+
+function plotSimulation(){
+  simData = generateSimulation();
+  // trajectory
+  chartTrajectory.data.datasets = [
+    {label:'Ideal',data:simData.ideal.map(p=>({x:p.x,y:p.y})),backgroundColor:'#0b62ff',pointRadius:2,showLine:true,borderColor:'#0b62ff'},
+    {label:'Odometry',data:simData.odo.map(p=>({x:p.x,y:p.y})),backgroundColor:'#ef4444',pointRadius:2,showLine:true,borderColor:'#ef4444'},
+    {label:'CoordTech',data:simData.corrected.map(p=>({x:p.x,y:p.y})),backgroundColor:'#10b981',pointRadius:2,showLine:true,borderColor:'#10b981'}
+  ];
+  chartTrajectory.update();
+
+  // heading
+  chartHeading.data.labels = simData.headingPID.map((_,i)=>i);
+  chartHeading.data.datasets = [
+    {label:'CoordTech (heading error)',data:simData.headingPID,borderColor:'#0b62ff',fill:false},
+    {label:'PID tradicional (heading error)',data:simData.headingOnlyPID,borderColor:'#ef4444',fill:false}
+  ];
+  chartHeading.update();
+
+  // PID output (simulated proportional response)
+  chartPID.data.labels = simData.headingPID.map((_,i)=>i);
+  chartPID.data.datasets = [
+    {label:'PID Output (CoordTech)',data:simData.headingPID.map(v=>v*2),borderColor:'#0b62ff',fill:false},
+    {label:'PID Output (tradicional)',data:simData.headingOnlyPID.map(v=>v*2),borderColor:'#ef4444',fill:false}
+  ];
+  chartPID.update();
+
+  // lateral
+  chartLat.data.labels = simData.lateral.map((_,i)=>i);
+  chartLat.data.datasets = [{label:'Erro lateral (mm)',data:simData.lateral,borderColor:'#ef4444',fill:false}];
+  chartLat.update();
+}
+
+// Buttons
+document.getElementById('btn-simulate').addEventListener('click',()=>{plotSimulation();});
+document.getElementById('btn-reset').addEventListener('click',()=>{chartTrajectory.data.datasets=[];chartTrajectory.update();chartHeading.data.datasets=[];chartHeading.update();chartPID.data.datasets=[];chartPID.update();chartLat.data.datasets=[];chartLat.update();});
+document.getElementById('btn-print').addEventListener('click',()=>{window.print();});
+
+// Initial populate (terms small cards)
+
+// Snippets (trechos de código com explicação)
+const snippets = [
+  {
+    id: 'update_position_from_encoders',
+    title: 'CoordinateSystem.update_position_from_encoders() — odometria + fusão com giroscópio',
+    code: `    def update_position_from_encoders(self):
+        left_pos = motor.relative_position(RobotConfig.MOTOR_LEFT)
+        right_pos = motor.relative_position(RobotConfig.MOTOR_RIGHT)
+        delta_left = left_pos - self.last_left_pos
+        delta_right = right_pos - self.last_right_pos
+        left_mm = (delta_left / RobotConfig.DEGREES_PER_ROTATION) * RobotConfig.WHEEL_CIRCUMFERENCE
+        right_mm = (-delta_right / RobotConfig.DEGREES_PER_ROTATION) * RobotConfig.WHEEL_CIRCUMFERENCE
+        left_mm *= RobotConfig.DISTANCE_CORRECTION
+        right_mm *= RobotConfig.DISTANCE_CORRECTION
+        linear_displacement = (left_mm + right_mm) / 2.0
+        self.heading = self.get_gyro_heading()
+        heading_rad = math.radians(self.heading)
+        self.x += linear_displacement * math.cos(heading_rad)
+        self.y += linear_displacement * math.sin(heading_rad)`,
+    explanation: 'Converte ticks dos motores em mm e combina com o heading do giroscópio para atualizar x,y. Isso reduz erro de orientação acumulado que ocorreria se usássemos apenas integração de encoder.'
+  },
+  {
+    id: 'pid_calculate',
+    title: 'PIDController.calculate() — anti-windup e filtro derivativo',
+    code: `    def calculate(self, error, dt=None):
+        p_term = self.kp * error
+        self.integral += error * dt
+        self.integral = max(-self.integral_limit, min(self.integral_limit, self.integral))
+        i_term = self.ki * self.integral
+        derivative = (error - self.previous_error) / dt
+        self.derivative_history.pop(0)
+        self.derivative_history.append(derivative)
+        filtered_derivative = sum(self.derivative_history) / len(self.derivative_history)
+        d_term = self.kd * filtered_derivative
+        output = p_term + i_term + d_term`,
+    explanation: 'Limite integral impede "wind-up" (acúmulo excessivo de erro integrado) e a média móvel na derivada reduz ruído, tornando o PID mais estável em ambientes com sensores barulhentos.'
+  },
+  {
+    id: 'calibrate_gyro',
+    title: 'AdvancedMovement.calibrate_gyro() — medição de drift',
+    code: `    async def calibrate_gyro(self, duration_ms=2000):
+        motion_sensor.reset_yaw(0)
+        start_time = time.ticks_ms()
+        start_yaw = motion_sensor.tilt_angles()[0]
+        await runloop.sleep_ms(duration_ms)
+        end_time = time.ticks_ms()
+        end_yaw = motion_sensor.tilt_angles()[0]
+        yaw_change = (end_yaw - start_yaw) / 10.0
+        self.coords.gyro_drift_rate = yaw_change / elapsed_seconds`,
+    explanation: 'Mede quanto o giroscópio deriva com o tempo e registra `gyro_drift_rate` para compensar leituras futuras — crucial para manter heading correto ao longo de runs.'
+  },
+  {
+    id: 'turn_to_heading',
+    title: 'AdvancedMovement.turn_to_heading() — controlador de giro preciso',
+    code: `    async def turn_to_heading(self, target_heading, precision=True):
+        error = self.coords.angle_difference(target_heading)
+        turn_speed = self.turn_pid.calculate(error)
+        motor.run(left, -turn_speed)
+        motor.run(right, turn_speed)`,
+    explanation: 'Usa um PID específico para giros, com tolerâncias e velocidade mínima para evitar que o robô fique preso, resultando em giros mais rápidos e precisos que um PID genérico.'
+  },
+  {
+    id: 'move_to_coordinate',
+    title: 'AdvancedMovement.move_to_coordinate() — estratégia de navegação',
+    code: `    while not at target:
+        distance = self.coords.distance_to(target_x, target_y)
+        angle_diff = self.coords.angle_difference(target_angle)
+        strategy = self._decide_navigation_strategy(angle_diff, distance)
+        if strategy == "forward": move forward
+        elif strategy == "turn_forward": turn then move`,
+    explanation: 'Decide entre avançar, retroceder ou girar primeiro dependendo do ângulo e distância — isso melhora eficiência e evita grandes correções durante o trajeto.'
+  },
+  {
+    id: 'intelligent_correction',
+    title: 'IntelligentCorrection.analyze_deviation() — erro lateral e along-path',
+    code: `    path_ux = path_dx / path_length
+    along_error = curr_dx * path_ux + curr_dy * path_uy
+    lateral_error = -curr_dx * path_uy + curr_dy * path_ux
+    heading_error = self.coords.angle_difference(intended_heading)`,
+    explanation: 'Calcula erro lateral (perpendicular) e along-path (paralela) para executar micro-correções e reduzir deriva lateral — algo que um único PID de velocidade não detecta.'
+  }
+];
+
+function renderSnippets(){
+  const c = document.getElementById('code-snippets');
+  snippets.forEach(s=>{
+    const div = document.createElement('div'); div.className='snippet';
+    div.innerHTML = `<div class="snippet-title">${s.title}</div>
+      <button class="toggle-btn" data-target="${s.id}">Mostrar código</button>
+      <div id="${s.id}" style="display:none;margin-top:8px"><pre>${s.code}</pre><div class="explain">${s.explanation}</div></div>`;
+    c.appendChild(div);
+  });
+  // toggle listeners
+  document.querySelectorAll('.toggle-btn').forEach(b=>{ b.addEventListener('click',()=>{ const t=document.getElementById(b.dataset.target); if(t.style.display==='none'){t.style.display='block'; b.textContent='Ocultar código'} else {t.style.display='none'; b.textContent='Mostrar código'} }); });
+}
+
+renderSnippets();
+
+// Dicas para juízes removidas por solicitação
+
+
+// Accessibility: small keyboard shortcut
+window.addEventListener('keydown', (e)=>{ if(e.key==='s'){plotSimulation()} });
+
+</script>
+
+</body>
+</html>
